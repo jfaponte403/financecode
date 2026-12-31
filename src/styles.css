@@ -522,6 +522,53 @@ body {
   text-align: right;
 }
 
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sort-button:hover {
+  color: var(--text);
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sort-button--right {
+  justify-content: flex-end;
+}
+
+.sort-indicator {
+  font-size: 0.75rem;
+  color: var(--muted);
+  min-width: 0.75rem;
+}
+
+.transactions th[aria-sort='ascending'] .sort-indicator,
+.transactions th[aria-sort='descending'] .sort-indicator {
+  color: var(--primary);
+}
+
+.transactions th.amount-cell {
+  text-align: right;
+}
+
 .empty-state {
   margin: 1rem 0 0.25rem;
   color: var(--muted);
