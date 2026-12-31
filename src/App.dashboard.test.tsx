@@ -78,6 +78,31 @@ describe('Dashboard visibility around CSV upload ("upload and only show the info
     expect(screen.queryByLabelText('Search')).not.toBeInTheDocument();
   });
 
+  it('keeps the selected language in sync with all dashboard labels using a dropdown', async () => {
+    await renderLoaded();
+
+    const language = screen.getByRole('combobox', { name: 'Language' });
+    expect(language).toHaveValue('en');
+    expect(screen.getByRole('region', { name: 'Income and expenses by main category' })).toBeInTheDocument();
+    expect(rowTexts()).toEqual(expect.arrayContaining([expect.stringContaining('Basic')]));
+
+    await userEvent.selectOptions(language, 'es');
+
+    const spanishLanguage = screen.getByRole('combobox', { name: 'Idioma' });
+    expect(spanishLanguage).toHaveValue('es');
+    expect(screen.getByText('Sube un CSV para ver tu resumen financiero en COP.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Ingresos y gastos por categoría principal' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoría')).toBeInTheDocument();
+    expect(rowTexts()).toEqual(expect.arrayContaining([expect.stringContaining('Esenciales')]));
+    expect(svgTexts(screen.getByRole('region', { name: 'Ingresos y gastos por categoría principal' })))
+      .toEqual(expect.arrayContaining(['Deseos', 'Inversiones', 'Ingresos']));
+
+    await userEvent.selectOptions(spanishLanguage, 'en');
+    expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('en');
+    expect(screen.getByText('Upload a CSV to load your financial summary in COP.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Income and expenses by main category' })).toBeInTheDocument();
+  });
+
   it('shows only the info dashboard after upload, hiding the dropzone and template', async () => {
     await renderLoaded();
 
@@ -428,7 +453,7 @@ describe('Dashboard language switch', () => {
   it('translates dashboard controls and highlight labels to Spanish after upload', async () => {
     await renderLoaded();
 
-    await userEvent.click(screen.getByRole('button', { name: /español/i }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es');
 
     expect(screen.getByRole('heading', { name: /gasto más caro/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /ingreso más alto/i })).toBeInTheDocument();

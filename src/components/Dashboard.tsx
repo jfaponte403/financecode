@@ -71,6 +71,12 @@ export function Dashboard({ transactions, t, language, onFile, onClearFile, onCa
     { name: t.income, amount: summary.income, category: 'income' as const },
   ];
   const monthlyData = summarizeByMonth(filtered);
+  const categoryNames = {
+    basic: t.basic,
+    wish: t.wish,
+    investing: t.investing,
+    income: t.income,
+  };
 
   const updateFilter = <K extends keyof TransactionFilters>(
     key: K,
@@ -328,7 +334,7 @@ export function Dashboard({ transactions, t, language, onFile, onClearFile, onCa
                 <tr key={transaction.id}>
                   <td>{transaction.date}</td>
                   <td>{transaction.description}</td>
-                  <td>{transaction.category}</td>
+                  <td>{categoryNames[transaction.category]}</td>
                   <td>{transaction.subcategory}</td>
                   <td className="amount-cell">{formatCOP(transaction.amount)}</td>
                 </tr>

@@ -142,13 +142,18 @@ export function App(): ReactElement {
           <h1>financecode</h1>
           <p>{t.intro}</p>
         </div>
-        <button
-          type="button"
-          className="language-button"
-          onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
-        >
-          {t.languageButton}
-        </button>
+        <label className="language-picker">
+          <span className="visually-hidden">{language === 'en' ? 'Language' : 'Idioma'}</span>
+          <select
+            className="language-button"
+            aria-label={language === 'en' ? 'Language' : 'Idioma'}
+            value={language}
+            onChange={(event) => setLanguage(event.target.value as Language)}
+          >
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
       </header>
 
       {isHome && !isReady && (

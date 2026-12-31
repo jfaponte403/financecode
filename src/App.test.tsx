@@ -133,7 +133,7 @@ describe('CSV template on /', () => {
     expect(link).toHaveAttribute('download', 'template.csv');
     const decoded = decodeURIComponent(link.getAttribute('href') ?? '');
     expect(decoded).toContain('date,description,category,subcategory,amount');
-    expect(decoded).toBe('date,description,category,subcategory,amount');
+    expect(decoded).toBe('data:text/csv;charset=utf-8,date,description,category,subcategory,amount');
   });
 });
 
@@ -147,13 +147,13 @@ describe('Language switch on home', () => {
 
     expect(screen.getByText(/drag and drop your csv file here/i)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /español/i }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es');
 
     expect(screen.getByText(/arrastra y suelta tu archivo csv aquí/i)).toBeInTheDocument();
     expect(screen.getByText(/sube un csv para ver tu resumen financiero/i)).toBeInTheDocument();
-    expect(screen.getByText(/descargar csv de ejemplo/i)).toBeInTheDocument();
+    expect(screen.getByText(/descargar plantilla csv vacía/i)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /english/i }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'en');
 
     expect(screen.getByText(/drag and drop your csv file here/i)).toBeInTheDocument();
   });
@@ -161,7 +161,7 @@ describe('Language switch on home', () => {
   it('shows the financial summary labels in Spanish', async () => {
     render(<App />);
 
-    await userEvent.click(screen.getByRole('button', { name: /español/i }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es');
     dropCsv(screen.getByTestId('csv-dropzone'), makeCsvFile(VALID_CSV));
 
     const summary = await screen.findByRole('region', { name: /resumen financiero/i });
