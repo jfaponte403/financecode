@@ -209,7 +209,7 @@ describe('Summary charts (Recharts)', () => {
     ).toBe(true);
   });
 
-  it('opens a category review with monthly spend values and a separate total row', async () => {
+  it('opens a category review with a monthly spend chart and only the transactions table', async () => {
     await renderLoaded();
 
     const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
@@ -225,19 +225,12 @@ describe('Summary charts (Recharts)', () => {
       Number(monthlyDots[1].getAttribute('cy')),
     );
 
-    const monthlyTable = screen.getAllByRole('table')[0];
-    expect(monthlyTable).toHaveTextContent('December 2026');
-    expect(monthlyTable).toHaveTextContent('January 2027');
-    expect(monthlyTable).toHaveTextContent('COP 900.000');
-    expect(monthlyTable).toHaveTextContent('COP 102.500');
-    expect(monthlyTable).toHaveTextContent('COP 1.002.500');
-    expect(within(monthlyTable).getAllByRole('row')).toHaveLength(4);
-    const rows = within(monthlyTable).getAllByRole('row');
-    expect(rows[1].querySelectorAll('td, th')).toHaveLength(3);
-    expect(rows[1]).toHaveTextContent('December 2026');
-    expect(rows[2]).toHaveTextContent('January 2027');
-    expect(rows[2]).not.toHaveTextContent('COP 1.002.500');
-    expect(rows[3]).toHaveTextContent('Total');
+    expect(screen.getAllByRole('table')).toHaveLength(1);
+    expect(screen.queryByRole('columnheader', { name: /monthly amount/i })).not.toBeInTheDocument();
+    const transactionsTable = screen.getByRole('table');
+    expect(transactionsTable).toHaveTextContent('Arriendo');
+    expect(transactionsTable).toHaveTextContent('Claro Movil');
+    expect(screen.getByRole('region', { name: 'Transactions' })).toHaveTextContent('COP 1.002.500');
 
     await userEvent.click(screen.getByRole('button', { name: /back to dashboard/i }));
     expect(window.location.pathname).toBe('/');
@@ -254,14 +247,10 @@ describe('Summary charts (Recharts)', () => {
     expect(screen.getByRole('heading', { name: /category review: income/i })).toBeInTheDocument();
     const curve = screen.getByRole('region', { name: /spending by month/i });
     expect(curve.querySelector('.recharts-line-curve')).not.toBeNull();
-    const monthlyTable = screen.getAllByRole('table')[0];
-    expect(monthlyTable).toHaveTextContent('COP 3.000.000');
-    expect(monthlyTable).toHaveTextContent('COP 3.500.000');
-    expect(monthlyTable).toHaveTextContent('COP 6.500.000');
-    const rows = within(monthlyTable).getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('COP 3.000.000');
-    expect(rows[2]).toHaveTextContent('COP 3.500.000');
-    expect(rows[2]).not.toHaveTextContent('COP 6.500.000');
+    expect(curve.querySelectorAll('.recharts-line-dots circle')).toHaveLength(2);
+    expect(screen.getByRole('region', { name: 'Transactions' })).toHaveTextContent('COP 6.500.000');
+    expect(screen.getByRole('table')).toHaveTextContent('Sueldo diciembre');
+    expect(screen.getByRole('table')).toHaveTextContent('Sueldo enero');
   });
 
   it('opens a category review directly from its category URL', async () => {
@@ -296,6 +285,34 @@ describe('Summary charts (Recharts)', () => {
     expect(within(transactionsRegion).getByText('Gasolina')).toBeInTheDocument();
     expect(within(transactionsRegion).getByText('no tiene costo')).toBeInTheDocument();
     expect(within(transactionsRegion).getByText(/Total:\s*COP 102\.500/)).toBeInTheDocument();
+  });
+
+  it('places the month dropdown below the chart with an all-months option before the transactions', async () => {
+    await renderLoaded();
+
+    const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
+    fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[0]);
+
+    const chart = screen.getByRole('region', { name: /spending by month/i });
+    const lineChart = chart.querySelector('.category-detail__line-chart') as HTMLElement;
+    const monthPicker = await screen.findByLabelText('Month');
+    const transactionsTable = screen.getByRole('table');
+
+    expect(lineChart).not.toBeNull();
+    expect(Boolean(lineChart.compareDocumentPosition(monthPicker) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(monthPicker.compareDocumentPosition(transactionsTable) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(within(monthPicker).getByRole('option', { name: /all months/i })).toBeInTheDocument();
+    expect(within(monthPicker).getAllByRole('option')).toHaveLength(3);
+
+    await userEvent.selectOptions(monthPicker, '2027-01');
+    expect(screen.getByRole('region', { name: 'Transactions' })).toHaveTextContent('COP 102.500');
+    expect(screen.getByRole('region', { name: 'Transactions' })).toHaveTextContent('Claro Movil');
+
+    await userEvent.selectOptions(monthPicker, 'all');
+    const transactionsRegion = screen.getByRole('region', { name: 'Transactions' });
+    expect(within(transactionsRegion).getByText('Arriendo')).toBeInTheDocument();
+    expect(within(transactionsRegion).getByText('Claro Movil')).toBeInTheDocument();
+    expect(transactionsRegion).toHaveTextContent('COP 1.002.500');
   });
 
   it('updates the charts when filters change', async () => {

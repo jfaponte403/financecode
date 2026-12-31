@@ -15,7 +15,6 @@ type Props = {
 
 type MonthlyAmount = {
   month: string;
-  count: number;
   amount: number;
 };
 
@@ -24,6 +23,15 @@ function formatMonth(month: string, language: Language): string {
   return new Intl.DateTimeFormat(language === 'es' ? 'es-CO' : 'en-US', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function formatMonthShort(month: string, language: Language): string {
+  const date = new Date(`${month}-01T00:00:00Z`);
+  return new Intl.DateTimeFormat(language === 'es' ? 'es-CO' : 'en-US', {
+    month: 'short',
+    year: '2-digit',
     timeZone: 'UTC',
   }).format(date);
 }
@@ -37,19 +45,16 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
     income: t.income,
   };
   const categoryTransactions = transactions.filter((transaction) => transaction.category === category);
-  const grouped = new Map<string, { count: number; amount: number }>();
+  const grouped = new Map<string, number>();
 
   for (const transaction of categoryTransactions) {
     const month = transaction.date.slice(0, 7);
-    const current = grouped.get(month) ?? { count: 0, amount: 0 };
-    current.count += 1;
-    current.amount += transaction.amount;
-    grouped.set(month, current);
+    grouped.set(month, (grouped.get(month) ?? 0) + transaction.amount);
   }
 
-  const monthlyData: MonthlyAmount[] = Array.from(grouped, ([month, values]) => ({
+  const monthlyData: MonthlyAmount[] = Array.from(grouped, ([month, amount]) => ({
     month,
-    ...values,
+    amount,
   }))
     .sort((a, b) => a.month.localeCompare(b.month));
   const monthOptions = [...monthlyData].sort((a, b) => b.month.localeCompare(a.month));
@@ -75,28 +80,13 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
       <section className="category-detail__chart" aria-label={t.monthlySpendTitle}>
         <div className="category-detail__chart-header">
           <h3>{t.monthlySpendTitle}</h3>
-          <label className="category-detail__month-picker">
-            <span>{t.filterMonth}</span>
-            <select
-              aria-label={t.filterMonth}
-              value={selectedMonth}
-              onChange={(event) => setSelectedMonth(event.target.value)}
-            >
-              <option value="all">{t.allMonths}</option>
-              {monthOptions.map((entry) => (
-                <option key={entry.month} value={entry.month}>
-                  {formatMonth(entry.month, language)}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
         {monthlyData.length > 0 ? (
           <div className="category-detail__line-chart">
             <ResponsiveContainer width="100%" height={340} initialDimension={{ width: 760, height: 340 }}>
               <LineChart data={monthlyData} margin={{ top: 12, right: 20, bottom: 8, left: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                <XAxis dataKey="month" tickFormatter={(month: string) => formatMonth(month, language)} />
+                <XAxis dataKey="month" tickFormatter={(month: string) => formatMonthShort(month, language)} />
                 <YAxis tickFormatter={(value: number) => new Intl.NumberFormat('es-CO', { notation: 'compact', maximumFractionDigits: 1 }).format(value)} />
                 <Tooltip
                   labelFormatter={(month) => formatMonth(String(month), language)}
@@ -118,39 +108,26 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
         ) : (
           <p className="empty-state">{t.noTransactionsMatch}</p>
         )}
-      </section>
-
-      <section className="transactions category-detail__monthly-table">
-        <div className="transactions__header">
-          <h3>{t.monthlySpendTitle}</h3>
-          <span>{t.transactions(totalCount)}</span>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t.monthLabel}</th>
-                <th>{t.countLabel}</th>
-                <th>{t.monthlyAmountLabel}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {monthlyData.map((entry) => (
-                <tr key={entry.month}>
-                  <th scope="row">{formatMonth(entry.month, language)}</th>
-                  <td>{t.transactions(entry.count)}</td>
-                  <td className="amount-cell">{formatCOP(entry.amount)}</td>
-                </tr>
+        <div className="category-detail__month-bar">
+          <label className="category-detail__month-picker">
+            <span>{t.filterMonth}</span>
+            <select
+              aria-label={t.filterMonth}
+              value={selectedMonth}
+              onChange={(event) => setSelectedMonth(event.target.value)}
+            >
+              <option value="all">{t.allMonths}</option>
+              {monthOptions.map((entry) => (
+                <option key={entry.month} value={entry.month}>
+                  {formatMonth(entry.month, language)}
+                </option>
               ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row">{t.totalLabel}</th>
-                <td>{t.transactions(totalCount)}</td>
-                <td className="amount-cell">{formatCOP(total)}</td>
-              </tr>
-            </tfoot>
-          </table>
+            </select>
+          </label>
+          <p className="category-detail__month-total">
+            <span>{selectedMonth === 'all' ? t.allMonths : formatMonth(selectedMonth, language)}</span>
+            <strong>{formatCOP(visibleTotal)}</strong>
+          </p>
         </div>
       </section>
 

@@ -65,6 +65,8 @@ Still unconfirmed (keep as assumptions until answered):
 
 | Date | Change |
 | --- | --- |
+| 2026-12-30 | Removed the month-grouped "Spending by month" table from category review pages (chart + dropdown + individual transactions table remain); updated tests, docs, and styles. |
+| 2026-12-30 | Moved the category review month dropdown below the spending chart, added the selected-month total next to it, shortened chart axis month labels, and updated dark-mode-aware styles plus a TDD test for the layout. |
 | 2026-12-30 | Unified `.app` container `max-width` to `1120px` on all pages and Home states (removed the narrower `960px` base and `.app:has(.dashboard)` override), with TDD regression tests for computed `max-width`. |
 | 2026-12-30 | Completed CSV dashboard flow: totals, category totals, largest expense/income, category and monthly charts, category/month/date/text filters, sorted transaction table, and upload replacement. Added an upload-to-dashboard regression test. Vitest and Vite build now use `--configLoader runner` to avoid esbuild's denied parent-directory access in this workspace. |
 | 2026-12-30 | Initial context created (Phase 0 docs). |
