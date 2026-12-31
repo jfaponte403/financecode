@@ -2,6 +2,8 @@
 
 A simple, client-side **finance tracker** that reads an uploaded `.csv` file as its database and shows financial information from it (totals, transactions, filters, highlights, and charts).
 
+**Demo:** https://financecode.vercel.app/
+
 > **Status:** CSV upload, dashboard, filters, and charts are implemented. See [docs/roadmap.md](docs/roadmap.md) for remaining work and [docs/README.md](docs/README.md) for project context.
 
 ## Stack
@@ -53,6 +55,20 @@ yarn build
 ```
 
 Development follows **TDD**: each feature starts with a failing test derived from a use case. See [docs/conventions.md](docs/conventions.md).
+
+## CI and deployment
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `yarn test`, `yarn lint`, `yarn typecheck`, and `yarn build` on every push to `master`. Only if all of those pass does the `deploy` job deploy production to Vercel (`https://financecode.vercel.app/`). Automatic Vercel Git deployments for `master` are disabled in `vercel.json` so a failing CI run never ships.
+
+To enable the deploy job, add these repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+
+| Secret | Where to get it |
+| --- | --- |
+| `VERCEL_TOKEN` | [Vercel Account Tokens](https://vercel.com/account/tokens) (project-scoped token recommended) |
+| `VERCEL_ORG_ID` | `orgId` in `.vercel/project.json` after running `vercel link` locally |
+| `VERCEL_PROJECT_ID` | `projectId` in `.vercel/project.json` after running `vercel link` locally |
+
+If any secret is missing, CI still passes and the deploy step is skipped with a warning.
 
 ## Documentation
 
