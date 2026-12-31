@@ -85,11 +85,11 @@ export function App(): ReactElement {
   };
 
   const detailCategory: Category | null = {
-    '/basic': 'basic',
-    '/wish': 'wish',
-    '/investing': 'investing',
-    '/income': 'income',
-  }[path.replace(/\/$/, '')] as Category | undefined ?? null;
+    basic: 'basic',
+    wish: 'wish',
+    investing: 'investing',
+    income: 'income',
+  }[path.replace(/\/$/, '').match(/^\/category\/([^/]+)$/)?.[1] ?? ''] as Category | undefined ?? null;
   const isHome = HOME_PATHS.has(path);
 
   if (!isHome && detailCategory === null) {
@@ -160,7 +160,7 @@ export function App(): ReactElement {
           t={t}
           language={language}
           onFile={handleFile}
-          onCategorySelect={(category) => navigate(`/${category}`)}
+          onCategorySelect={(category) => navigate(`/category/${category}`)}
         />
       )}
       {!isHome && detailCategory !== null && (

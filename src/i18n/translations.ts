@@ -28,6 +28,10 @@ export type Translations = {
   subcategoryBreakdown: string;
   genericSubcategory: string;
   backToDashboard: string;
+  monthlySpendTitle: string;
+  monthLabel: string;
+  monthlyAmountLabel: string;
+  totalLabel: string;
   filtersTitle: string;
   filterCategory: string;
   allCategories: string;
@@ -86,6 +90,10 @@ export const translations: Record<Language, Translations> = {
     subcategoryBreakdown: 'Split by subcategory',
     genericSubcategory: 'Generic',
     backToDashboard: 'Back to dashboard',
+    monthlySpendTitle: 'Spending by month',
+    monthLabel: 'Month',
+    monthlyAmountLabel: 'Monthly amount',
+    totalLabel: 'Total',
     filtersTitle: 'Filters',
     filterCategory: 'Category',
     allCategories: 'All categories',
@@ -144,6 +152,10 @@ export const translations: Record<Language, Translations> = {
     subcategoryBreakdown: 'Distribución por subcategoría',
     genericSubcategory: 'General',
     backToDashboard: 'Volver al resumen',
+    monthlySpendTitle: 'Gasto por mes',
+    monthLabel: 'Mes',
+    monthlyAmountLabel: 'Monto del mes',
+    totalLabel: 'Total',
     filtersTitle: 'Filtros',
     filterCategory: 'Categoría',
     allCategories: 'Todas las categorías',

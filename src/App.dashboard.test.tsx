@@ -183,38 +183,72 @@ describe('Summary charts (Recharts)', () => {
     ).toBe(true);
   });
 
-  it('opens a category review from an expense bar with a subcategory pie and generic fallback', async () => {
+  it('opens a category review with monthly spend values and a separate total row', async () => {
     await renderLoaded();
 
     const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
     fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[0]);
 
-    expect(window.location.pathname).toBe('/basic');
+    expect(window.location.pathname).toBe('/category/basic');
     expect(screen.getByRole('heading', { name: /category review: basic/i })).toBeInTheDocument();
-    const breakdown = screen.getByRole('region', { name: /split by subcategory/i });
-    expect(breakdown.querySelector('svg')).not.toBeNull();
-    expect(within(breakdown).getByText('housing')).toBeInTheDocument();
-    expect(within(breakdown).getByText('internet')).toBeInTheDocument();
-    expect(within(breakdown).getByText('Generic')).toBeInTheDocument();
-    expect(screen.getByRole('table')).toHaveTextContent('Generic');
+    const curve = screen.getByRole('region', { name: /spending by month/i });
+    expect(curve.querySelector('.recharts-line-curve')).not.toBeNull();
+    const monthlyDots = curve.querySelectorAll('.recharts-line-dots circle');
+    expect(monthlyDots).toHaveLength(2);
+    expect(Number(monthlyDots[0].getAttribute('cy'))).toBeLessThan(
+      Number(monthlyDots[1].getAttribute('cy')),
+    );
+
+    const monthlyTable = screen.getByRole('table');
+    expect(monthlyTable).toHaveTextContent('December 2026');
+    expect(monthlyTable).toHaveTextContent('January 2027');
+    expect(monthlyTable).toHaveTextContent('COP 900.000');
+    expect(monthlyTable).toHaveTextContent('COP 102.500');
+    expect(monthlyTable).toHaveTextContent('COP 1.002.500');
+    expect(within(monthlyTable).getAllByRole('row')).toHaveLength(4);
+    const rows = within(monthlyTable).getAllByRole('row');
+    expect(rows[1].querySelectorAll('td, th')).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent('December 2026');
+    expect(rows[2]).toHaveTextContent('January 2027');
+    expect(rows[2]).not.toHaveTextContent('COP 1.002.500');
+    expect(rows[3]).toHaveTextContent('Total');
 
     await userEvent.click(screen.getByRole('button', { name: /back to dashboard/i }));
     expect(window.location.pathname).toBe('/');
     expect(screen.getByRole('region', { name: /income and expenses by main category/i })).toBeInTheDocument();
   });
 
-  it('opens the income review and shows its subcategory share', async () => {
+  it('opens the income review and charts income separately by month', async () => {
     await renderLoaded();
 
     const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
     fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[3]);
 
-    expect(window.location.pathname).toBe('/income');
+    expect(window.location.pathname).toBe('/category/income');
     expect(screen.getByRole('heading', { name: /category review: income/i })).toBeInTheDocument();
-    const breakdown = screen.getByRole('region', { name: /split by subcategory/i });
-    expect(breakdown.querySelector('svg')).not.toBeNull();
-    expect(within(breakdown).getByText('salario')).toBeInTheDocument();
-    expect(screen.getByRole('table')).toHaveTextContent('Sueldo enero');
+    const curve = screen.getByRole('region', { name: /spending by month/i });
+    expect(curve.querySelector('.recharts-line-curve')).not.toBeNull();
+    const monthlyTable = screen.getByRole('table');
+    expect(monthlyTable).toHaveTextContent('COP 3.000.000');
+    expect(monthlyTable).toHaveTextContent('COP 3.500.000');
+    expect(monthlyTable).toHaveTextContent('COP 6.500.000');
+    const rows = within(monthlyTable).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('COP 3.000.000');
+    expect(rows[2]).toHaveTextContent('COP 3.500.000');
+    expect(rows[2]).not.toHaveTextContent('COP 6.500.000');
+  });
+
+  it('opens a category review directly from its category URL', async () => {
+    window.history.pushState({}, '', '/category/wish');
+    window.localStorage.setItem('financecode:last-uploaded-transactions', JSON.stringify([
+      { id: '1', date: '2027-01-10', description: 'Cine', category: 'wish', subcategory: 'food', amount: 35000 },
+    ]));
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: /category review: wish/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/category/wish');
+    expect(screen.getByRole('table')).toHaveTextContent('COP 35.000');
   });
 
   it('updates the charts when filters change', async () => {
