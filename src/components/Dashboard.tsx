@@ -26,6 +26,7 @@ type Props = {
   t: Translations;
   language: Language;
   onFile: (file: File) => void;
+  onClearFile: () => void;
   onCategorySelect: (category: Category) => void;
 };
 
@@ -51,7 +52,7 @@ const COMPACT_NUMBER = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 1,
 });
 
-export function Dashboard({ transactions, t, language, onFile, onCategorySelect }: Props): ReactElement {
+export function Dashboard({ transactions, t, language, onFile, onClearFile, onCategorySelect }: Props): ReactElement {
   const [filters, setFilters] = useState<TransactionFilters>(INITIAL_FILTERS);
   const [sortOrder, setSortOrder] = useState<SortOrder>('date-desc');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,6 +90,9 @@ export function Dashboard({ transactions, t, language, onFile, onCategorySelect 
       <div className="dashboard__toolbar">
         <p className="dashboard__count">{t.transactions(summary.count)}</p>
         <div>
+          <button type="button" className="button-secondary" onClick={onClearFile}>
+            {t.removeFile}
+          </button>{' '}
           <button
             type="button"
             className="button-secondary"

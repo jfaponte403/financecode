@@ -117,26 +117,23 @@ describe('CSV template on /', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('shows an example of the expected CSV columns and rows', () => {
+  it('shows the blank CSV template with the expected columns', () => {
     render(<App />);
 
     expect(screen.getByText(/don't have a csv/i)).toBeInTheDocument();
     expect(
       screen.getByText(/date,description,category,subcategory,amount/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/2027-01-01,no tiene costo,basic,none,0/)).toBeInTheDocument();
-    expect(screen.getByText(/2027-01-01,no tiene costo,basic,none,30000/)).toBeInTheDocument();
   });
 
-  it('provides a downloadable example CSV template', () => {
+  it('provides a downloadable blank CSV template', () => {
     render(<App />);
 
-    const link = screen.getByRole('link', { name: /download example csv/i });
-    expect(link).toHaveAttribute('download', 'example.csv');
+    const link = screen.getByRole('link', { name: /download blank csv template/i });
+    expect(link).toHaveAttribute('download', 'template.csv');
     const decoded = decodeURIComponent(link.getAttribute('href') ?? '');
     expect(decoded).toContain('date,description,category,subcategory,amount');
-    expect(decoded).toContain('no tiene costo,basic,none,0');
-    expect(decoded).toContain('no tiene costo,basic,none,30000');
+    expect(decoded).toBe('date,description,category,subcategory,amount');
   });
 });
 

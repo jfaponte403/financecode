@@ -99,7 +99,7 @@ Append-only log of decisions. Supersede a decision by adding a new ADR that refe
   - Canonical headers: `date,description,category,subcategory,amount` (`date` first per user choice; English names per ADR-010).
   - `category` is an enum: `basic`, `wish`, `investing` (the 3 gasto main categories) and `income` (4th category for ingresos, matching the user's spreadsheet). `category` determines income vs gasto, not the sign of `amount`.
   - `subcategory` is a new CSV column (user said "row", confirmed column via their 5-value example); free text like `food` or `motorbike`, defaulting to `none` when blank.
-  - `amount` is a non-negative integer in COP (`0` allowed for zero-cost items; negatives/decimals skipped). Template includes both `2027-01-01,no tiene costo,basic,none,0` and `2027-01-01,no tiene costo,basic,none,30000`.
+  - `amount` is a non-negative integer in COP (`0` allowed for zero-cost items; negatives/decimals skipped). The downloadable CSV template contains the required headers with no sample transactions.
   - Dates accept ISO `2027-01-01` and Spanish `1 ene 2027` on upload, normalized to ISO; template displays ISO.
   - Display formats money in COP (`formatCOP`, e.g. `COP 30.000`) and shows per-category totals for Basic, Wish, Investing.
 - **Consequences:** Old 4-column / signed-amount CSVs no longer load (header validation reports `subcategory` missing). Legacy category values like `Basic ` and `Basico` normalize cleanly.

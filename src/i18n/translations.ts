@@ -52,6 +52,7 @@ export type Translations = {
   noTransactionsMatch: string;
   uploadAnother: string;
   uploadAnotherAria: string;
+  removeFile: string;
   templateTitle: string;
   templateDescription: string;
   downloadTemplate: string;
@@ -114,10 +115,11 @@ export const translations: Record<Language, Translations> = {
     noTransactionsMatch: 'No transactions match the current filters.',
     uploadAnother: 'Upload another CSV',
     uploadAnotherAria: 'Upload another CSV file',
+    removeFile: 'Remove file',
     templateTitle: "Don't have a CSV?",
     templateDescription:
       'Categories: basic, wish, investing (gastos) and income. Subcategory is free text (e.g. food, motorbike) or none. Amounts are positive COP integers (0 allowed); dates as YYYY-MM-DD or 1 ene 2027.',
-    downloadTemplate: 'Download example CSV',
+    downloadTemplate: 'Download blank CSV template',
     missingColumns: (columns) =>
       `Missing required column(s): ${columns}. Expected: date, description, category, subcategory, amount.`,
     parseError: (message) => `Could not parse the CSV: ${message}`,
@@ -176,10 +178,11 @@ export const translations: Record<Language, Translations> = {
     noTransactionsMatch: 'Ninguna transacción coincide con los filtros.',
     uploadAnother: 'Subir otro CSV',
     uploadAnotherAria: 'Subir otro archivo CSV',
+    removeFile: 'Quitar archivo',
     templateTitle: '¿No tienes un CSV?',
     templateDescription:
       'Categorías: basic, wish, investing (gastos) e income. Subcategoría es texto libre (ej. food, motorbike) o none. Montos enteros positivos en COP (se permite 0); fechas como YYYY-MM-DD o 1 ene 2027.',
-    downloadTemplate: 'Descargar CSV de ejemplo',
+    downloadTemplate: 'Descargar plantilla CSV vacía',
     missingColumns: (columns) =>
       `Faltan columnas obligatorias: ${columns}. Se esperan: date, description, category, subcategory, amount.`,
     parseError: (message) => `No se pudo analizar el CSV: ${message}`,

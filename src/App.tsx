@@ -124,6 +124,15 @@ export function App(): ReactElement {
     });
   };
 
+  const handleClearFile = (): void => {
+    try {
+      window.localStorage.removeItem(SAVED_TRANSACTIONS_KEY);
+    } catch {
+      // Clearing the in-memory dashboard still works when storage is unavailable.
+    }
+    setState({ status: 'idle' });
+  };
+
   const isReady = state.status === 'ready';
 
   return (
@@ -160,6 +169,7 @@ export function App(): ReactElement {
           t={t}
           language={language}
           onFile={handleFile}
+          onClearFile={handleClearFile}
           onCategorySelect={(category) => navigate(`/category/${category}`)}
         />
       )}
