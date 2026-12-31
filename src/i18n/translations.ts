@@ -60,6 +60,9 @@ export type Translations = {
   parseError: (message: string) => string;
   readError: string;
   notFound: string;
+  themeDark: string;
+  themeLight: string;
+  themeLabel: string;
 };
 
 export const translations: Record<Language, Translations> = {
@@ -125,6 +128,9 @@ export const translations: Record<Language, Translations> = {
     parseError: (message) => `Could not parse the CSV: ${message}`,
     readError: 'Could not read the selected file. Please try again.',
     notFound: 'Page not found. Go to',
+    themeDark: 'Dark mode',
+    themeLight: 'Light mode',
+    themeLabel: 'Theme',
   },
   es: {
     intro: 'Sube un CSV para ver tu resumen financiero en COP.',
@@ -188,5 +194,8 @@ export const translations: Record<Language, Translations> = {
     parseError: (message) => `No se pudo analizar el CSV: ${message}`,
     readError: 'No se pudo leer el archivo seleccionado. Inténtalo de nuevo.',
     notFound: 'Página no encontrada. Ve a',
+    themeDark: 'Modo oscuro',
+    themeLight: 'Modo claro',
+    themeLabel: 'Tema',
   },
 };

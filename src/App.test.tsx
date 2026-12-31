@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
+import './styles.css';
 
 const VALID_CSV = [
   'date,description,category,subcategory,amount',
@@ -42,6 +43,37 @@ describe('Home CSV upload', () => {
 
     expect(screen.getByTestId('csv-dropzone')).toBeInTheDocument();
     expect(screen.getByText(/drag and drop/i)).toBeInTheDocument();
+  });
+
+  it('uses the allowed 1120px container max-width on / and /home before upload', () => {
+    const first = render(<App />);
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
+    first.unmount();
+
+    window.history.pushState({}, '', '/home');
+    render(<App />);
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
+  });
+
+  it('keeps the same 1120px container max-width after uploading and after removing the file', async () => {
+    render(<App />);
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
+
+    dropCsv(screen.getByTestId('csv-dropzone'), makeCsvFile(VALID_CSV));
+    await screen.findByRole('region', { name: /financial summary/i });
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
+
+    await userEvent.click(screen.getByRole('button', { name: /remove file/i }));
+    expect(screen.getByTestId('csv-dropzone')).toBeInTheDocument();
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
+  });
+
+  it('uses the allowed 1120px container max-width on category review pages', () => {
+    window.history.pushState({}, '', '/category/basic');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: /category review/i })).toBeInTheDocument();
+    expect(getComputedStyle(screen.getByRole('main')).maxWidth).toBe('1120px');
   });
 
   it('loads the financial summary in COP and splits gastos into basic, wish, investing', async () => {
@@ -134,6 +166,58 @@ describe('CSV template on /', () => {
     const decoded = decodeURIComponent(link.getAttribute('href') ?? '');
     expect(decoded).toContain('date,description,category,subcategory,amount');
     expect(decoded).toBe('data:text/csv;charset=utf-8,date,description,category,subcategory,amount');
+  });
+});
+
+describe('Dark mode', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/');
+    window.localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('uses dark mode by default and toggles theme', async () => {
+    render(<App />);
+
+    const toggle = screen.getByRole('button', { name: 'Theme' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle).toHaveTextContent('Light mode');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    await userEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Theme' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Theme' })).toHaveTextContent('Dark mode');
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('persists the selected theme and restores it after remount', async () => {
+    const firstRender = render(<App />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(window.localStorage.getItem('financecode:theme')).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    firstRender.unmount();
+    render(<App />);
+
+    expect(screen.getByRole('button', { name: 'Theme' })).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('shows translated theme controls in Spanish', async () => {
+    render(<App />);
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es');
+
+    const toggle = screen.getByRole('button', { name: 'Tema' });
+    expect(toggle).toHaveTextContent('Modo claro');
+
+    await userEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Tema' })).toHaveTextContent('Modo oscuro');
   });
 });
 

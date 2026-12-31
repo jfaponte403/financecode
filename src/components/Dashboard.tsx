@@ -123,7 +123,7 @@ export function Dashboard({ transactions, t, language, onFile, onClearFile, onCa
           <div className="chart-scroll">
             <ResponsiveContainer width="100%" height={340} initialDimension={{ width: 760, height: 340 }}>
               <BarChart data={categoryData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="name" interval={0} />
                 <YAxis tickFormatter={(value: number) => COMPACT_NUMBER.format(value)} width={60} />
                 <Tooltip
@@ -165,7 +165,7 @@ export function Dashboard({ transactions, t, language, onFile, onClearFile, onCa
           </div>
           <div className="chart-scroll">
             <BarChart width={480} height={280} data={monthlyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
               <XAxis dataKey="month" interval={0} />
               <YAxis tickFormatter={(value: number) => COMPACT_NUMBER.format(value)} width={60} />
               <Tooltip formatter={(value) => formatCOP(Number(value ?? 0))} />

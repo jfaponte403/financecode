@@ -1,5 +1,9 @@
 # Dashboard design
 
+## Layout width
+
+- The `.app` page container uses a single `max-width: 1120px` everywhere (Home upload screen, Home dashboard, category review pages, and not-found pages), so navigating or loading/clearing a CSV never changes the container width.
+
 ## Home dashboard hierarchy
 
 - The main category chart is the first chart shown after the dashboard toolbar.

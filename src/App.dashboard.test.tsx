@@ -5,6 +5,7 @@ import { App } from './App';
 
 beforeEach(() => {
   window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 const RICH_CSV = [
@@ -224,7 +225,7 @@ describe('Summary charts (Recharts)', () => {
       Number(monthlyDots[1].getAttribute('cy')),
     );
 
-    const monthlyTable = screen.getByRole('table');
+    const monthlyTable = screen.getAllByRole('table')[0];
     expect(monthlyTable).toHaveTextContent('December 2026');
     expect(monthlyTable).toHaveTextContent('January 2027');
     expect(monthlyTable).toHaveTextContent('COP 900.000');
@@ -253,7 +254,7 @@ describe('Summary charts (Recharts)', () => {
     expect(screen.getByRole('heading', { name: /category review: income/i })).toBeInTheDocument();
     const curve = screen.getByRole('region', { name: /spending by month/i });
     expect(curve.querySelector('.recharts-line-curve')).not.toBeNull();
-    const monthlyTable = screen.getByRole('table');
+    const monthlyTable = screen.getAllByRole('table')[0];
     expect(monthlyTable).toHaveTextContent('COP 3.000.000');
     expect(monthlyTable).toHaveTextContent('COP 3.500.000');
     expect(monthlyTable).toHaveTextContent('COP 6.500.000');
@@ -273,7 +274,28 @@ describe('Summary charts (Recharts)', () => {
 
     expect(screen.getByRole('heading', { name: /category review: wish/i })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/category/wish');
-    expect(screen.getByRole('table')).toHaveTextContent('COP 35.000');
+    expect(screen.getAllByRole('table')[0]).toHaveTextContent('COP 35.000');
+  });
+
+  it('lets the user pick a month and see the transactions for that month in a category review', async () => {
+    await renderLoaded();
+
+    const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
+    fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[0]);
+
+    const monthPicker = await screen.findByLabelText('Month');
+    const transactionsRegion = screen.getByRole('region', { name: 'Transactions' });
+
+    expect(within(transactionsRegion).getByText('Arriendo')).toBeInTheDocument();
+    expect(within(transactionsRegion).getByText('Claro Movil')).toBeInTheDocument();
+
+    await userEvent.selectOptions(monthPicker, '2027-01');
+
+    expect(within(transactionsRegion).queryByText('Arriendo')).not.toBeInTheDocument();
+    expect(within(transactionsRegion).getByText('Claro Movil')).toBeInTheDocument();
+    expect(within(transactionsRegion).getByText('Gasolina')).toBeInTheDocument();
+    expect(within(transactionsRegion).getByText('no tiene costo')).toBeInTheDocument();
+    expect(within(transactionsRegion).getByText(/Total:\s*COP 102\.500/)).toBeInTheDocument();
   });
 
   it('updates the charts when filters change', async () => {
@@ -445,7 +467,27 @@ describe('Sorting transactions (most expensive / highest income / dates)', () =>
   });
 });
 
-describe('Dashboard language switch', () => {
+
+describe('Dark mode on dashboard', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/');
+  });
+
+  it('uses dark mode by default and keeps the dashboard interactive when toggled', async () => {
+    await renderLoaded();
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByRole('region', { name: /financial summary/i })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /income and expenses by main category/i })).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('Category'), 'basic');
+    expect(bodyRows()).toHaveLength(4);
+  });
+});describe('Dashboard language switch', () => {
   beforeEach(() => {
     window.history.pushState({}, '', '/');
   });
@@ -460,5 +502,26 @@ describe('Dashboard language switch', () => {
     expect(screen.getByRole('button', { name: /limpiar filtros/i })).toBeInTheDocument();
     expect(screen.getByLabelText('Buscar')).toBeInTheDocument();
     expect(screen.getByLabelText('Categoría')).toBeInTheDocument();
+  });
+});
+
+describe('Dark mode on dashboard', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/');
+  });
+
+  it('uses dark mode by default and keeps the dashboard interactive when toggled', async () => {
+    await renderLoaded();
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByRole('region', { name: /financial summary/i })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /income and expenses by main category/i })).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('Category'), 'basic');
+    expect(bodyRows()).toHaveLength(4);
   });
 });

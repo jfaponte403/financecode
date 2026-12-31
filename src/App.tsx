@@ -15,8 +15,11 @@ type LoadState =
   | { status: 'ready'; loadId: number; transactions: Transaction[] }
   | { status: 'error'; error: CsvLoadError };
 
+type Theme = 'light' | 'dark';
+
 const HOME_PATHS = new Set(['/', '/home']);
 const SAVED_TRANSACTIONS_KEY = 'financecode:last-uploaded-transactions';
+const SAVED_THEME_KEY = 'financecode:theme';
 
 function isTransaction(value: unknown): value is Transaction {
   if (typeof value !== 'object' || value === null) return false;
@@ -50,6 +53,16 @@ function readSavedTransactions(): Transaction[] | null {
   return null;
 }
 
+function readSavedTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(SAVED_THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Storage can be unavailable in restricted browser contexts.
+  }
+  return 'dark';
+}
+
 function formatError(error: CsvLoadError, t: Translations): string {
   switch (error.kind) {
     case 'invalid-headers':
@@ -63,6 +76,7 @@ function formatError(error: CsvLoadError, t: Translations): string {
 
 export function App(): ReactElement {
   const [language, setLanguage] = useState<Language>('en');
+  const [theme, setTheme] = useState<Theme>(() => readSavedTheme());
   const [path, setPath] = useState(window.location.pathname);
   const [state, setState] = useState<LoadState>(() => {
     const transactions = readSavedTransactions();
@@ -72,6 +86,15 @@ export function App(): ReactElement {
   });
   const loadCounter = useRef(0);
   const t = translations[language];
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(SAVED_THEME_KEY, theme);
+    } catch {
+      // Keep theme working in-memory when storage is unavailable.
+    }
+  }, [theme]);
 
   useEffect(() => {
     const syncPath = (): void => setPath(window.location.pathname);
@@ -142,18 +165,29 @@ export function App(): ReactElement {
           <h1>financecode</h1>
           <p>{t.intro}</p>
         </div>
-        <label className="language-picker">
-          <span className="visually-hidden">{language === 'en' ? 'Language' : 'Idioma'}</span>
-          <select
-            className="language-button"
-            aria-label={language === 'en' ? 'Language' : 'Idioma'}
-            value={language}
-            onChange={(event) => setLanguage(event.target.value as Language)}
+        <div className="app__controls">
+          <button
+            type="button"
+            className="language-button theme-button"
+            aria-label={t.themeLabel}
+            aria-pressed={theme === 'dark'}
+            onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
           >
-            <option value="en">English</option>
-            <option value="es">Español</option>
-          </select>
-        </label>
+            {theme === 'dark' ? t.themeLight : t.themeDark}
+          </button>
+          <label className="language-picker">
+            <span className="visually-hidden">{language === 'en' ? 'Language' : 'Idioma'}</span>
+            <select
+              className="language-button"
+              aria-label={language === 'en' ? 'Language' : 'Idioma'}
+              value={language}
+              onChange={(event) => setLanguage(event.target.value as Language)}
+            >
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+        </div>
       </header>
 
       {isHome && !isReady && (

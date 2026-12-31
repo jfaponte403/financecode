@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatCOP } from '../domain/calculations';
@@ -28,6 +29,7 @@ function formatMonth(month: string, language: Language): string {
 }
 
 export function CategoryDetail({ category, transactions, t, language, onBack }: Props): ReactElement {
+  const [selectedMonth, setSelectedMonth] = useState('all');
   const categoryNames: Record<Category, string> = {
     basic: t.basic,
     wish: t.wish,
@@ -50,8 +52,14 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
     ...values,
   }))
     .sort((a, b) => a.month.localeCompare(b.month));
+  const monthOptions = [...monthlyData].sort((a, b) => b.month.localeCompare(a.month));
   const total = categoryTransactions.reduce((sum, transaction) => sum + transaction.amount, 0);
   const totalCount = categoryTransactions.length;
+  const visibleTransactions = (selectedMonth === 'all'
+    ? categoryTransactions
+    : categoryTransactions.filter((transaction) => transaction.date.slice(0, 7) === selectedMonth)
+  ).slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+  const visibleTotal = visibleTransactions.reduce((sum, transaction) => sum + transaction.amount, 0);
 
   return (
     <section className="category-detail" aria-labelledby="category-detail-title">
@@ -65,12 +73,29 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
       </header>
 
       <section className="category-detail__chart" aria-label={t.monthlySpendTitle}>
-        <h3>{t.monthlySpendTitle}</h3>
+        <div className="category-detail__chart-header">
+          <h3>{t.monthlySpendTitle}</h3>
+          <label className="category-detail__month-picker">
+            <span>{t.filterMonth}</span>
+            <select
+              aria-label={t.filterMonth}
+              value={selectedMonth}
+              onChange={(event) => setSelectedMonth(event.target.value)}
+            >
+              <option value="all">{t.allMonths}</option>
+              {monthOptions.map((entry) => (
+                <option key={entry.month} value={entry.month}>
+                  {formatMonth(entry.month, language)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         {monthlyData.length > 0 ? (
           <div className="category-detail__line-chart">
             <ResponsiveContainer width="100%" height={340} initialDimension={{ width: 760, height: 340 }}>
               <LineChart data={monthlyData} margin={{ top: 12, right: 20, bottom: 8, left: 12 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="month" tickFormatter={(month: string) => formatMonth(month, language)} />
                 <YAxis tickFormatter={(value: number) => new Intl.NumberFormat('es-CO', { notation: 'compact', maximumFractionDigits: 1 }).format(value)} />
                 <Tooltip
@@ -127,6 +152,46 @@ export function CategoryDetail({ category, transactions, t, language, onBack }: 
             </tfoot>
           </table>
         </div>
+      </section>
+
+      <section className="transactions category-detail__transactions" aria-label={t.countLabel}>
+        <div className="transactions__header">
+          <h3>
+            {selectedMonth === 'all'
+              ? t.countLabel
+              : `${t.countLabel} — ${formatMonth(selectedMonth, language)}`}
+          </h3>
+          <span>{t.transactions(visibleTransactions.length)}</span>
+        </div>
+        <p className="category-detail__visible-total">
+          {t.totalLabel}: {formatCOP(visibleTotal)}
+        </p>
+        {visibleTransactions.length > 0 ? (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{t.filterDate}</th>
+                  <th>{t.tableDescription}</th>
+                  <th>{t.tableSubcategory}</th>
+                  <th>{t.tableAmount}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleTransactions.map((transaction) => (
+                  <tr key={transaction.id}>
+                    <td>{transaction.date}</td>
+                    <td>{transaction.description}</td>
+                    <td>{transaction.subcategory}</td>
+                    <td className="amount-cell">{formatCOP(transaction.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="empty-state">{t.noTransactionsMatch}</p>
+        )}
       </section>
     </section>
   );
