@@ -24,6 +24,10 @@ export type Translations = {
   noIncome: string;
   categoryChartTitle: string;
   monthlyChartTitle: string;
+  categoryReviewTitle: string;
+  subcategoryBreakdown: string;
+  genericSubcategory: string;
+  backToDashboard: string;
   filtersTitle: string;
   filterCategory: string;
   allCategories: string;
@@ -78,6 +82,10 @@ export const translations: Record<Language, Translations> = {
     noIncome: 'No income',
     categoryChartTitle: 'Income and expenses by main category',
     monthlyChartTitle: 'Income vs Expenses by month',
+    categoryReviewTitle: 'Category review',
+    subcategoryBreakdown: 'Split by subcategory',
+    genericSubcategory: 'Generic',
+    backToDashboard: 'Back to dashboard',
     filtersTitle: 'Filters',
     filterCategory: 'Category',
     allCategories: 'All categories',
@@ -132,6 +140,10 @@ export const translations: Record<Language, Translations> = {
     noIncome: 'Sin ingresos',
     categoryChartTitle: 'Ingresos y gastos por categoría principal',
     monthlyChartTitle: 'Ingresos vs gastos por mes',
+    categoryReviewTitle: 'Revisión de categoría',
+    subcategoryBreakdown: 'Distribución por subcategoría',
+    genericSubcategory: 'General',
+    backToDashboard: 'Volver al resumen',
     filtersTitle: 'Filtros',
     filterCategory: 'Categoría',
     allCategories: 'Todas las categorías',

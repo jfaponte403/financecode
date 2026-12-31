@@ -183,6 +183,40 @@ describe('Summary charts (Recharts)', () => {
     ).toBe(true);
   });
 
+  it('opens a category review from an expense bar with a subcategory pie and generic fallback', async () => {
+    await renderLoaded();
+
+    const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
+    fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[0]);
+
+    expect(window.location.pathname).toBe('/basic');
+    expect(screen.getByRole('heading', { name: /category review: basic/i })).toBeInTheDocument();
+    const breakdown = screen.getByRole('region', { name: /split by subcategory/i });
+    expect(breakdown.querySelector('svg')).not.toBeNull();
+    expect(within(breakdown).getByText('housing')).toBeInTheDocument();
+    expect(within(breakdown).getByText('internet')).toBeInTheDocument();
+    expect(within(breakdown).getByText('Generic')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveTextContent('Generic');
+
+    await userEvent.click(screen.getByRole('button', { name: /back to dashboard/i }));
+    expect(window.location.pathname).toBe('/');
+    expect(screen.getByRole('region', { name: /income and expenses by main category/i })).toBeInTheDocument();
+  });
+
+  it('opens the income review and shows its subcategory share', async () => {
+    await renderLoaded();
+
+    const categoryChart = screen.getByRole('region', { name: /income and expenses by main category/i });
+    fireEvent.click(categoryChart.querySelectorAll('.recharts-bar-rectangle')[3]);
+
+    expect(window.location.pathname).toBe('/income');
+    expect(screen.getByRole('heading', { name: /category review: income/i })).toBeInTheDocument();
+    const breakdown = screen.getByRole('region', { name: /split by subcategory/i });
+    expect(breakdown.querySelector('svg')).not.toBeNull();
+    expect(within(breakdown).getByText('salario')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveTextContent('Sueldo enero');
+  });
+
   it('updates the charts when filters change', async () => {
     await renderLoaded();
 

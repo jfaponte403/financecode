@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { CsvTemplate } from './components/CsvTemplate';
 import { CsvUploader } from './components/CsvUploader';
+import { CategoryDetail } from './components/CategoryDetail';
 import { Dashboard } from './components/Dashboard';
 import { loadCsvFile } from './data/csvLoader';
-import type { CsvLoadError, Transaction } from './domain/types';
+import type { Category, CsvLoadError, Transaction } from './domain/types';
 import { translations } from './i18n/translations';
 import type { Language, Translations } from './i18n/translations';
 
@@ -62,6 +63,7 @@ function formatError(error: CsvLoadError, t: Translations): string {
 
 export function App(): ReactElement {
   const [language, setLanguage] = useState<Language>('en');
+  const [path, setPath] = useState(window.location.pathname);
   const [state, setState] = useState<LoadState>(() => {
     const transactions = readSavedTransactions();
     return transactions === null
@@ -71,7 +73,26 @@ export function App(): ReactElement {
   const loadCounter = useRef(0);
   const t = translations[language];
 
-  if (!HOME_PATHS.has(window.location.pathname)) {
+  useEffect(() => {
+    const syncPath = (): void => setPath(window.location.pathname);
+    window.addEventListener('popstate', syncPath);
+    return () => window.removeEventListener('popstate', syncPath);
+  }, []);
+
+  const navigate = (destination: string): void => {
+    window.history.pushState({}, '', destination);
+    setPath(destination);
+  };
+
+  const detailCategory: Category | null = {
+    '/basic': 'basic',
+    '/wish': 'wish',
+    '/investing': 'investing',
+    '/income': 'income',
+  }[path.replace(/\/$/, '')] as Category | undefined ?? null;
+  const isHome = HOME_PATHS.has(path);
+
+  if (!isHome && detailCategory === null) {
     return (
       <main className="app">
         <h1>financecode</h1>
@@ -121,7 +142,7 @@ export function App(): ReactElement {
         </button>
       </header>
 
-      {!isReady && (
+      {isHome && !isReady && (
         <>
           <CsvUploader onFile={handleFile} t={t} />
           <CsvTemplate t={t} />
@@ -132,13 +153,23 @@ export function App(): ReactElement {
       {state.status === 'error' && (
         <p role="alert" className="error">{formatError(state.error, t)}</p>
       )}
-      {state.status === 'ready' && (
+      {state.status === 'ready' && isHome && (
         <Dashboard
           key={state.loadId}
           transactions={state.transactions}
           t={t}
           language={language}
           onFile={handleFile}
+          onCategorySelect={(category) => navigate(`/${category}`)}
+        />
+      )}
+      {!isHome && detailCategory !== null && (
+        <CategoryDetail
+          category={detailCategory}
+          transactions={isReady ? state.transactions : []}
+          t={t}
+          language={language}
+          onBack={() => navigate('/')}
         />
       )}
     </main>

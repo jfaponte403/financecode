@@ -13,6 +13,7 @@ import {
 } from '../domain/calculations';
 import type {
   CategoryFilter,
+  Category,
   SortOrder,
   Transaction,
   TransactionFilters,
@@ -25,6 +26,7 @@ type Props = {
   t: Translations;
   language: Language;
   onFile: (file: File) => void;
+  onCategorySelect: (category: Category) => void;
 };
 
 const INITIAL_FILTERS: TransactionFilters = {
@@ -49,7 +51,7 @@ const COMPACT_NUMBER = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 1,
 });
 
-export function Dashboard({ transactions, t, language, onFile }: Props): ReactElement {
+export function Dashboard({ transactions, t, language, onFile, onCategorySelect }: Props): ReactElement {
   const [filters, setFilters] = useState<TransactionFilters>(INITIAL_FILTERS);
   const [sortOrder, setSortOrder] = useState<SortOrder>('date-desc');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -62,10 +64,10 @@ export function Dashboard({ transactions, t, language, onFile }: Props): ReactEl
   const sorted = sortTransactions(filtered, sortOrder);
 
   const categoryData = [
-    { name: t.basic, amount: summary.byCategory.basic },
-    { name: t.wish, amount: summary.byCategory.wish },
-    { name: t.investing, amount: summary.byCategory.investing },
-    { name: t.income, amount: summary.income },
+    { name: t.basic, amount: summary.byCategory.basic, category: 'basic' as const },
+    { name: t.wish, amount: summary.byCategory.wish, category: 'wish' as const },
+    { name: t.investing, amount: summary.byCategory.investing, category: 'investing' as const },
+    { name: t.income, amount: summary.income, category: 'income' as const },
   ];
   const monthlyData = summarizeByMonth(filtered);
 
@@ -120,7 +122,19 @@ export function Dashboard({ transactions, t, language, onFile }: Props): ReactEl
                     String(item.payload.name),
                   ]}
                 />
-                <Bar dataKey="amount" name={t.expenses} fill="#2563eb" isAnimationActive={false}>
+                <Bar
+                  dataKey="amount"
+                  name={t.expenses}
+                  fill="#2563eb"
+                  cursor="pointer"
+                  isAnimationActive={false}
+                  onClick={(entry) => {
+                    const category = entry?.payload?.category;
+                    if (category === 'basic' || category === 'wish' || category === 'investing' || category === 'income') {
+                      onCategorySelect(category);
+                    }
+                  }}
+                >
                   {categoryData.map((entry, index) => (
                     <Cell key={entry.name} fill={index === 3 ? '#16a34a' : '#2563eb'} />
                   ))}
